@@ -1,0 +1,89 @@
+{
+  "round": 1,
+  "mode": "normal",
+  "how_to_fill": [
+    "Each challenger is the champion with exactly ONE setting changed. That is all this file can express.",
+    "Do not edit the champion block or the ids.",
+    "These five were picked on 2026-12-02 while looking at the Nov 24 to 29 paper ledger (see reports/round_000.md). Round 1 scores them only on new trades.",
+    "Check it with: python tournament.py validate"
+  ],
+  "champion": {
+    "id": "v001",
+    "params": {
+      "gap_min": 0.06,
+      "max_ask": 0.8,
+      "elapsed_min_sec": 60,
+      "elapsed_max_sec": 720,
+      "max_spread_each": 0.05,
+      "entry_max_spread": 0.06,
+      "entry_min_ask": 0.07,
+      "entry_max_ask": 0.93,
+      "assets": [
+        "ETH",
+        "BTC",
+        "SOL",
+        "XRP",
+        "DOGE",
+        "GOLD",
+        "SILVER",
+        "WTI",
+        "NATGAS"
+      ],
+      "kalshi_no_blocked_by_poly_yes": true,
+      "risk_pct": 0.02,
+      "risk_min_usd": 10.0,
+      "risk_max_usd": 150.0,
+      "breaker_consec_losses": 4,
+      "breaker_cooldown_sec": 3600,
+      "breaker_daily_stop_pct": 0.12
+    }
+  },
+  "challengers": [
+    {
+      "id": "v002",
+      "change": {
+        "param": "gap_min",
+        "to": 0.08
+      },
+      "why": "Demand a bigger gap between Kalshi's ask and Polymarket's midpoint. In the old ledger the entries with a gap under 8c made nothing, and a small gap is the first thing fees and a slightly stale quote eat."
+    },
+    {
+      "id": "v003",
+      "change": {
+        "param": "elapsed_min_sec",
+        "to": 120
+      },
+      "why": "Skip the second minute of the window. Right after the open the two exchanges have not settled on a price yet, so an early gap may be noise, not lag. Old ledger: entries in the first two minutes were flat."
+    },
+    {
+      "id": "v004",
+      "change": {
+        "param": "max_ask",
+        "to": 0.5
+      },
+      "why": "Only buy when Kalshi's ask is 50c or less. The Kalshi fee is largest near 50c and an 8c gap matters less on a 70c contract. Old ledger: entries above 50c earned much less per dollar. This one will swing the most."
+    },
+    {
+      "id": "v005",
+      "change": {
+        "param": "assets",
+        "to": [
+          "ETH",
+          "BTC",
+          "SOL",
+          "XRP",
+          "DOGE"
+        ]
+      },
+      "why": "Crypto only. Gold, silver, oil and gas are a small share of trades, do not trade around the clock, and may settle on different references on the two exchanges. Tests whether the edge needs them."
+    },
+    {
+      "id": "v006",
+      "change": {
+        "param": "kalshi_no_blocked_by_poly_yes",
+        "to": false
+      },
+      "why": "Let the Kalshi NO side trade whenever its own gap rule is met. In the scanner the Polymarket YES branch is tested first and blocks it, which is why 414 of 439 old Kalshi trades were YES. If the lag is real it should work on both sides."
+    }
+  ]
+}
